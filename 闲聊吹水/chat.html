@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"/>
+  <title>闲聊吹水 -- 贵州省学生交流互助平台</title>
+  <style>
+    body{font-family:Arial;background: #fafafa;margin: 0;padding: 1rem;}
+    textarea{width: 100%;height: 80px;}
+    button{margin-top: 5rem;padding: 4rem 1rem;background: #00a0e9;color: #fff;border: 0;cursor: pointer}
+    #posts{margin-top: 1rem;}
+    .post{background: #fff;padding: 1rem;margin-bottom: 1rem;border-radius: 4px;box-shadow: 0 1px 3px rgba(0,0,0,1)}   
+  </style>
+  <base target="blank"> 
+</head>
+<body>
+    <h2>闲聊吹水</h2>
+    <textarea id="txt" placeholder="说点啥。。。"></textarea><br>
+    <button onclick="send()">发送</button>
+    <div id="posts">加载中。。。</div>
+<script>
+    async function load() {
+        const res=await fetch('https://yeshen1729.github.io/Guizhou-province-student-exchange-and-mutual-assistance-platform.github.io/api/chat');  //后把 /api 反向代理到flask
+        const arr=await res.josn();
+        document.grtElementById('posts').innerHTML=arr.map(p=>`
+        <div class="post">
+            <div>${new Date(p.ts*1000).toLocaleString()}</div>
+            <div>${p.msg}</dis>
+        </div>`).json('');
+    }
+async function sendf() {
+    const msg=document.getElementById('txt').value.trim();
+    if(!msg)return alert('空内容');
+    await fetch('https://yeshen1729.github.io/Guizhou-province-student-exchange-and-mutual-assistance-platform.github.io/api/chat',{
+        methon:'post',
+        headers:{'Content-type':'application/json'},
+        body:JSON.stringify({msg})
+    });
+    document.getElementById('txt').value='';
+    load();
+}
+load();
+</script>  
+</body>
+</html>
